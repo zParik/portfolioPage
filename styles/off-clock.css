@@ -107,31 +107,13 @@
   border-bottom: none;
 }
 
-/* Left accent bar revealed on hover */
-.offclock-item::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--cat-personal);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.offclock-item:hover::before {
-  transform: scaleY(1);
-}
-
 .offclock-item:hover {
   background: var(--cat-personal-dim);
 }
 
 .offclock-key {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;

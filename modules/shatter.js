@@ -103,7 +103,7 @@ import { startRadar, pauseRadar } from './radar.js';
   if (!textEl) return;
 
   const CLASSIFIED = '[ OVERRIDE COGNITOHAZARD FILTERS ]';
-  const PLAINTEXT  = '[ OPEN INTEL RADAR \u2014 14 PROJECTS ]';
+  const PLAINTEXT  = '[ OPEN INTEL RADAR: 23 PROJECTS ]';
   const NOISE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789▓▒░█';
 
   function randomize(template) {
@@ -193,7 +193,7 @@ if (revealBtn && backBtn && manifestSection && radarSection) {
 
   function getShatterTargets() {
     return [...manifestSection.querySelectorAll(
-      '.manifest-row, .manifest-header, .manifest-earlier-toggle, .radar-reveal-row'
+      '.casefile, .manifest-earlier-toggle, .radar-reveal-row'
     )];
   }
 

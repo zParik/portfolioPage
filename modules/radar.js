@@ -7,12 +7,16 @@ import { escHtml } from './utils.js';
 let _start = () => {};
 let _pause = () => {};
 
+let minGap = 15;                  // ms between redraws: about 60 a second at rest
+export function easeRadar(on) { minGap = on ? 32 : 15; }   // half that while the camera is flying
 export function startRadar() { _start(); }
 export function pauseRadar() { _pause(); }
 
 const canvas = document.getElementById('intel-radar');
 if (canvas) {
-  const ctx = canvas.getContext('2d');
+  // Drawn by the CPU on purpose: on the GPU its gradients and dashes stalled the whole
+  // page for ~40ms each time a new kind of shape first appeared.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (ctx) {
     const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,6 +64,8 @@ if (canvas) {
       { id: 'FILE-017', name: 'SWITCHBOARD', metric: 'Top 3', domain: 'Hackathon', cat: 'hack', active: false, r: 0.60, angle: 2.05 },
       { id: 'FILE-018', name: 'Linux Blog', metric: 'Published', domain: 'Technical Writing', cat: 'sys', active: false, r: 0.61, angle: -1.78 },
       { id: 'FILE-019', name: 'Python Launcher', metric: '29 exercises', domain: 'High School', cat: 'sys', active: false, r: 0.84, angle: -2.90, dim: true },
+      { id: 'FILE-021', name: 'Renver', metric: '5 min replay', domain: 'Systems · Rust', cat: 'sys', active: true, r: 0.44, angle: -1.12 },
+      { id: 'FILE-022', name: 'Wololive', metric: '16x playback', domain: 'Games · Rust', cat: 'sys', active: true, r: 0.50, angle: 1.08 },
       { id: 'FILE-020', name: 'Faculty Mgmt', metric: 'Deployed', domain: 'High School', cat: 'sys', active: false, r: 0.88, angle: 3.00, dim: true },
     ];
 
@@ -87,7 +93,7 @@ if (canvas) {
       for (let n = 0; n < NOISE_FRAMES; n++) {
         const nc = document.createElement('canvas');
         nc.width = 256; nc.height = 256;
-        const nctx = nc.getContext('2d');
+        const nctx = nc.getContext('2d', { willReadFrequently: true });
         const id = nctx.createImageData(256, 256);
         const d = id.data;
         for (let i = 0; i < d.length; i += 4) {
@@ -110,15 +116,16 @@ if (canvas) {
 
     function resize() {
       const wrap = canvas.parentElement;
-      logicalSize = Math.min(wrap.clientWidth, 580);
+      logicalSize = Math.min(wrap.clientWidth, Number(canvas.dataset.maxSize) || 580);
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(logicalSize * dpr);
-      canvas.height = Math.round(logicalSize * dpr);
+      const px = Math.round(logicalSize * dpr);
+      if (canvas.width !== px) canvas.width = px;     // assigning reallocates, even when unchanged
+      if (canvas.height !== px) canvas.height = px;
       canvas.style.width = logicalSize + 'px';
       canvas.style.height = logicalSize + 'px';
       const ring = document.getElementById('ouroboros-ring');
       if (ring) {
-        const ringSize = Math.round(logicalSize * 1.0);
+        const ringSize = Math.round(logicalSize * 1.07) /* the baked glow adds a 7% margin */;
         ring.style.width = ringSize + 'px';
         ring.style.height = ringSize + 'px';
       }
@@ -380,19 +387,28 @@ if (canvas) {
       }
     }
 
+    // Stretch and clip the grain once per size: doing it every frame was half the radar's cost
+    let noiseFitted = [], noiseSize = 0;
+    function fitNoise() {
+      noiseSize = canvas.width;
+      const c = noiseSize / 2, r = noiseSize * 0.43;
+      noiseFitted = noiseCanvases.map(src => {
+        const out = document.createElement('canvas');
+        out.width = out.height = noiseSize;
+        const o = out.getContext('2d', { willReadFrequently: true });
+        o.arc(c, c, r, 0, Math.PI * 2);
+        o.clip();
+        o.globalAlpha = 0.07;
+        o.drawImage(src, c - r, c - r, r * 2, r * 2);
+        return out;
+      });
+    }
+
     function drawNoise() {
       noiseFrameCount++;
       if (noiseFrameCount % 4 === 0) noiseIdx = (noiseIdx + 1) % NOISE_FRAMES;
-      const cx = logicalSize / 2, cy = logicalSize / 2;
-      const maxR = logicalSize * 0.43;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.globalAlpha = 0.07;
-      ctx.drawImage(noiseCanvases[noiseIdx], cx - maxR, cy - maxR, maxR * 2, maxR * 2);
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      if (noiseSize !== canvas.width) fitNoise();
+      ctx.drawImage(noiseFitted[noiseIdx], 0, 0, logicalSize, logicalSize);
     }
 
     function drawFlicker() {
@@ -468,6 +484,8 @@ if (canvas) {
     let lastTs = 0;
     function frame(ts) {
       if (!radarRunning) return;
+      requestAnimationFrame(frame);
+      if (ts - lastTs < minGap || document.body.classList.contains('file-open')) return;
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
       sweepAngle = (sweepAngle + (Math.PI * 2 / 8) * dt) % (Math.PI * 2);
@@ -475,7 +493,6 @@ if (canvas) {
       sweepHistHead = (sweepHistHead + 1) % PHOSPHOR_SLOTS;
       checkPings(sweepAngle, ts);
       drawAll(ts);
-      requestAnimationFrame(frame);
     }
 
     function hitTest(mx, my) {
@@ -539,13 +556,15 @@ if (canvas) {
       radarInstruction.classList.add('radar-instruction--dismissed');
     }
 
+    // focus comes back to the radar only for files that were opened from it
+    let openedHere = false;
     canvas.addEventListener('click', e => {
       const rect = canvas.getBoundingClientRect();
       const sx = logicalSize / rect.width;
       const mx = (e.clientX - rect.left) * sx;
       const my = (e.clientY - rect.top) * sx;
       const p = hitTest(mx, my);
-      if (p && p.el) { dismissInstruction(); p.el.click(); }
+      if (p && p.el) { dismissInstruction(); openedHere = true; p.el.click(); }
     });
 
     canvas.setAttribute('tabindex', '0');
@@ -566,15 +585,16 @@ if (canvas) {
         if (noMotion) drawAll(0);
       } else if ((e.key === 'Enter' || e.key === ' ') && hoveredP) {
         e.preventDefault();
-        if (hoveredP.el) hoveredP.el.click();
+        if (hoveredP.el) { openedHere = true; hoveredP.el.click(); }
       }
     });
 
     const dossierOverlay = document.getElementById('dossier-overlay');
     if (dossierOverlay) {
       new MutationObserver(() => {
-        if (!dossierOverlay.classList.contains('active') &&
+        if (openedHere && !dossierOverlay.classList.contains('active') &&
           dossierOverlay.style.display === '') {
+          openedHere = false;
           canvas.focus({ preventScroll: true });
         }
       }).observe(dossierOverlay, { attributes: true, attributeFilter: ['class', 'style'] });
@@ -594,7 +614,7 @@ if (canvas) {
       const lines = [
         'SITE-██ SURVEILLANCE FEED ACTIVE',
         'OPERATOR: P.H.  MTF TAU-5',
-        'CLEARANCE: LEVEL 4 — CONFIRMED',
+        'CLEARANCE: LEVEL 4, CONFIRMED',
         '[OK]  PERCEPTION FILTERS: ENGAGED',
         '[OK]  ANOMALY DETECTION:  ARMED',
         '[WARN] ████ ██████ ██████ REDACTED',

@@ -27,7 +27,7 @@ const SESSIONS = [
     { type: 'cmd', text: 'openssl genrsa -out issuer.pem 2048' },
     { type: 'out', cls: '', text: 'Generating RSA private key, 2048 bit...' },
     { type: 'cmd', text: 'node issuer.js --verify-age 18' },
-    { type: 'out', cls: 'ok', text: '[✓] Blind signature verified — token unlinkable' },
+    { type: 'out', cls: 'ok', text: '[✓] Blind signature verified: token unlinkable' },
     { type: 'out', cls: 'ok', text: '[✓] Zero PII transmitted or stored' },
   ],
   [

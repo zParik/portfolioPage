@@ -76,7 +76,7 @@
   border: 1px solid rgba(167, 139, 250, 0.25);
   color: var(--accent-bright);
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -128,11 +128,6 @@
     font-size: clamp(40px, 12vw, 72px);
   }
 
-  .hero-eyebrow {
-    font-size: 10px;
-    letter-spacing: 2px;
-  }
-
   .terminal-body {
     height: 240px;
     font-size: 11px;
@@ -159,7 +154,7 @@
 
   /* abstract already collapsed at 768px, just tune sizes */
   .abstract-marker {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .abstract-body {
@@ -179,7 +174,7 @@
   }
 
   .featured-card-stack span {
-    font-size: 9px;
+    font-size: 11px;
     padding: 2px 6px;
   }
 
@@ -204,16 +199,8 @@
   }
 
   /* section/separator headers tighter */
-  .section-header {
-    grid-template-columns: 32px 1fr;
-  }
-
   .index-separator {
     margin: 20px 0 12px;
-  }
-
-  .section-num {
-    font-size: 11px;
   }
 
   /* Footer: hide overflow ghost text entirely on very small screens */
@@ -223,32 +210,6 @@
 
   footer {
     gap: 6px;
-  }
-}
-
-/* Dossier drag handle: hidden on desktop, shown as pill on mobile bottom sheet */
-.dossier-drag-handle {
-  display: none;
-}
-
-/* Mobile dossier: hide the folder tab since it floats above the sheet edge */
-@media (max-width: 768px) {
-  .dossier-folder-tab {
-    display: none;
-  }
-
-  .dossier-panel {
-    border-radius: 8px 8px 0 0;
-  }
-
-  .dossier-drag-handle {
-    display: block;
-    width: 36px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 2px;
-    margin: 10px auto 0;
-    flex-shrink: 0;
   }
 }
 

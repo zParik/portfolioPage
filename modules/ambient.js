@@ -56,6 +56,7 @@ if (!prefersReducedMotion) {
     }
 
     function draw() {
+      if (document.documentElement.classList.contains('flight')) { setTimeout(draw, 500); return; }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Update node positions (slow drift)

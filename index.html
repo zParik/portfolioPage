@@ -36,8 +36,12 @@
   <link rel="stylesheet" href="styles/ambient.css" />
   <link rel="stylesheet" href="styles/radar.css" />
   <link rel="stylesheet" href="styles/radar-crt.css" />
-  <link rel="stylesheet" href="styles/view-transitions.css" />
+  <link rel="stylesheet" href="styles/casefile.css" />
+  <link rel="stylesheet" href="styles/contact.css" />
+  <link rel="stylesheet" href="styles/flight.css" />
+  <link rel="stylesheet" href="styles/folder.css" />
   <link rel="stylesheet" href="styles/boot.css" />
+  <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 </head>
 
 <body>
@@ -45,13 +49,14 @@
   <nav>
     <a href="#" class="nav-logo" aria-label="Parikshieth Harish">PH</a>
     <ul class="nav-links">
-      <li><a href="#projects">01 Work</a></li>
-      <li><a href="#skills">02 Capabilities</a></li>
-      <li><a href="#background">03 Background</a></li>
-      <li><a href="#off-clock">04 Off-Clock</a></li>
+      <li><a href="#projects">Work</a></li>
+      <li><a href="#skills">Capabilities</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#off-clock">Off-Clock</a></li>
     </ul>
     <div class="nav-right">
-      <a href="mailto:parikshieth@gmail.com" class="nav-contact">Contact</a>
+      <button type="button" class="view-toggle" id="view-toggle" hidden>Flat view</button>
+      <a href="#contact" class="nav-contact">Contact</a>
     </div>
     <button id="hamburger" class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
       <span class="hamburger-icon"></span>
@@ -70,13 +75,13 @@
       </button>
     </div>
     <nav class="drawer-nav">
-      <a href="#projects"><span class="drawer-num">01</span><span class="drawer-label">Work</span></a>
-      <a href="#skills"><span class="drawer-num">02</span><span class="drawer-label">Capabilities</span></a>
-      <a href="#background"><span class="drawer-num">03</span><span class="drawer-label">Background</span></a>
-      <a href="#off-clock"><span class="drawer-num">04</span><span class="drawer-label">Off-Clock</span></a>
+      <a href="#projects"><span class="drawer-label">Work</span></a>
+      <a href="#skills"><span class="drawer-label">Capabilities</span></a>
+      <a href="#background"><span class="drawer-label">Background</span></a>
+      <a href="#off-clock"><span class="drawer-label">Off-Clock</span></a>
     </nav>
     <div class="drawer-footer">
-      <a href="mailto:parikshieth@gmail.com" class="drawer-cta">Contact</a>
+      <a href="#contact" class="drawer-cta">Contact</a>
     </div>
   </div>
 
@@ -88,9 +93,9 @@
       <div class="hero-voxel-bg" aria-hidden="true"><canvas id="voxel-canvas"></canvas></div>
       <div class="hero-inner">
 
-        <p class="hero-eyebrow">Computer Vision &amp; Cybersecurity Researcher</p>
+        <h1 class="hero-name"><span class="hero-name-word">Parikshieth</span> <span class="hero-name-word">Harish</span></h1>
 
-        <h1 class="hero-name">Parikshieth Harish</h1>
+        <p class="hero-role">Computer Vision &amp; Cybersecurity Researcher</p>
 
         <p class="hero-impact">Built a 3D-CNN EDR achieving 88% accuracy on unseen malware families. Sole architect,
           from research hypothesis to paper published in <a href="https://doi.org/10.1038/s41598-026-65582-6" target="_blank" rel="noopener">Scientific Reports</a>.</p>
@@ -196,7 +201,6 @@
       <div class="section-shell">
         <div class="section-rule reveal"></div>
         <div class="section-header reveal">
-          <span class="section-num">01</span>
           <h2 class="section-title">Research &amp; Projects</h2>
         </div>
 
@@ -206,9 +210,9 @@
           <div class="radar-section" id="radar-section" hidden>
             <div class="radar-wrap">
               <div class="radar-canvas-wrap">
-                <img class="ouroboros-ring" id="ouroboros-ring" src="drawing.svg" aria-hidden="true" alt="">
+                <img class="ouroboros-ring" id="ouroboros-ring" src="ouroboros.webp" width="1100" height="1100" loading="lazy" aria-hidden="true" alt="">
                 <canvas id="intel-radar"
-                  aria-label="Intel radar: 21 classified projects. Use arrow keys to navigate, Enter to open dossier."></canvas>
+                  aria-label="Intel radar: 23 projects. Use arrow keys to navigate, Enter to open dossier."></canvas>
               </div>
             </div>
 
@@ -223,7 +227,7 @@
             <p class="radar-instruction" id="radar-instruction">
               <span class="ri-tag">[SYS]</span>
               <span class="ri-label">SIGNAL INTERACTION PROTOCOL</span>
-              <span class="ri-sep">—</span>
+              <span class="ri-sep">/</span>
               <span class="ri-cmd">CLICK</span> select signal
               <span class="ri-sep">·</span>
               <span class="ri-cmd">↑↓</span> navigate
@@ -242,20 +246,6 @@
 
           <!-- ─── MANIFEST SECTION ─── -->
           <div class="manifest-section" id="manifest-section">
-
-            <!-- ─── MANIFEST HEADER ─── -->
-            <div class="manifest-header reveal">
-              <div class="manifest-header-left">
-                <span class="manifest-header-label">All Files</span>
-                <span class="manifest-header-count">×&thinsp;14</span>
-              </div>
-              <div class="manifest-col-labels">
-                <span>Codename</span>
-                <span>Domain</span>
-                <span>Key Metric</span>
-                <span>Status</span>
-              </div>
-            </div>
 
             <!-- ─── MANIFEST LIST ─── -->
             <div class="manifest-list" id="manifest-list"></div>
@@ -282,6 +272,10 @@
               </span>
             </button>
 
+            <noscript>
+              <p>The project files need JavaScript. The code behind them is on <a href="https://github.com/zParik">GitHub</a>.</p>
+            </noscript>
+
             <!-- ─── EARLIER WORK ROWS ─── -->
             <div id="earlier-work-rows" class="earlier-work-rows" hidden>
               <div class="manifest-list manifest-list--muted" id="earlier-work-list"></div>
@@ -290,7 +284,7 @@
             <div class="radar-reveal-row">
               <div class="radar-teaser" aria-hidden="true">
                 <canvas class="radar-teaser-canvas" id="radar-teaser-canvas" width="72" height="72"></canvas>
-                <span class="radar-teaser-label">21 signals detected</span>
+                <span class="radar-teaser-label">23 signals detected</span>
               </div>
 
               <button class="radar-reveal-btn" id="radar-reveal-btn">
@@ -313,16 +307,15 @@
       <div class="section-shell">
         <div class="section-rule reveal"></div>
         <div class="section-header reveal">
-          <span class="section-num">02</span>
           <h2 class="section-title">Technical Capabilities</h2>
         </div>
 
-        <!-- CAPABILITY GRAPH — macro view, moved into section 02 -->
+        <!-- CAPABILITY GRAPH: macro view, in the capabilities section -->
         <div class="graph-section reveal" aria-label="Capability graph">
           <div class="threat-map-wrap">
             <canvas id="threat-map"></canvas>
             <div class="threat-map-hud">
-              <span class="threat-map-label">CAPABILITY GRAPH // INTERDISCIPLINARY NETWORK</span>
+              <span class="threat-map-label">CAPABILITY GRAPH</span>
               <span class="threat-map-stat" id="threat-arc-count">LINKS: --</span>
               <span class="threat-map-stat" id="threat-node-count">DOMAINS: --</span>
               <span class="threat-map-stat threat-map-stat--live"><span class="threat-blink"></span>LIVE FEED</span>
@@ -337,7 +330,7 @@
           <!-- Mobile fallback: DOM node list shown when canvas labels are hidden -->
           <div class="graph-mobile-list" aria-label="Capability domains">
             <div class="graph-mobile-you">
-              <span class="graph-mobile-node graph-mobile-node--me">⬤ Parikshieth — Researcher</span>
+              <span class="graph-mobile-node graph-mobile-node--me">⬤ Parikshieth, Researcher</span>
             </div>
             <div class="graph-mobile-group">
               <span class="graph-mobile-group-label graph-mobile-group-label--cv">Computer Vision &amp; ML</span>
@@ -491,7 +484,6 @@
       <div class="section-shell">
         <div class="section-rule reveal"></div>
         <div class="section-header reveal">
-          <span class="section-num">03</span>
           <h2 class="section-title">Background</h2>
         </div>
 
@@ -579,7 +571,6 @@
       <div class="section-shell">
         <div class="section-rule reveal"></div>
         <div class="section-header reveal">
-          <span class="section-num">04</span>
           <h2 class="section-title">Off-Clock</h2>
         </div>
 
@@ -617,8 +608,8 @@
               <div class="offclock-item">
                 <div class="offclock-item-inner">
                   <span class="offclock-key">WRITING</span>
-                  <span class="offclock-val">Short fiction. Usually dark. Rarely finished.</span>
-                  <span class="offclock-sub">// SCP-style is a personal favourite</span>
+                  <span class="offclock-val">A dark war saga. The prequel got out of hand.</span>
+                  <span class="offclock-sub">// SCP-style is still my personal favourite</span>
                 </div>
               </div>
 
@@ -643,17 +634,30 @@
       </div>
     </div>
 
+    <!-- ─── CONTACT ─── -->
+    <div id="contact">
+      <div class="section-shell">
+        <div class="section-rule reveal"></div>
+        <div class="contact-block reveal">
+          <h2 class="contact-title">Get in touch</h2>
+          <a class="contact-email" href="mailto:parikshieth@gmail.com">parikshieth@gmail.com</a>
+          <ul class="contact-links">
+            <li><a href="tel:+919962595200">+91 99625 95200</a></li>
+            <li><a href="https://www.linkedin.com/in/parikshieth-harish-10481528b/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://github.com/zParik" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://1drv.ms/b/c/fcf757163cbff0d2/IQC56Ct6p0eYTZfb3iE5gT8cAQkY27lT1igtL0brLFxTZVY?e=ljB9ec" target="_blank" rel="noopener">Résumé</a></li>
+          </ul>
+          <p class="contact-place">Vellore, Tamil Nadu, India</p>
+          <a class="contact-return" href="#">Back to the start</a>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- ─── FOOTER ─── -->
   <footer>
     <span class="footer-classified" aria-hidden="true">CLASSIFIED</span>
-    <div class="footer-left">
-      <a href="mailto:parikshieth@gmail.com">parikshieth@gmail.com</a>
-      &nbsp;&mdash;&nbsp;
-      <a href="tel:+919962595200">+91 99625 95200</a>
-    </div>
-
     <div class="footer-right">&copy; <span id="footer-year"></span> Parikshieth Harish</div>
   </footer>
 
@@ -662,59 +666,58 @@
 
   <div id="dossier-overlay" class="dossier-overlay" role="dialog" aria-modal="true" aria-labelledby="dossier-name">
     <div id="dossier-panel" class="dossier-panel">
-      <div class="dossier-drag-handle" aria-hidden="true"></div>
-      <div class="dossier-folder-tab">
-        <span class="dossier-folder-label">CLASSIFIED FILE</span>
-        <span id="dossier-tab-name" class="dossier-folder-name"></span>
+      <div class="dossier-under" aria-hidden="true"></div>
+      <div class="dossier-under" aria-hidden="true"></div>
+      <div class="dossier-tabs" role="group" aria-label="Jump to a section">
+        <button type="button" class="dossier-tab" data-section="overview"><span>Overview</span></button>
+        <button type="button" class="dossier-tab" data-section="architecture"><span>Architecture</span></button>
+        <button type="button" class="dossier-tab" data-section="contribution"><span>Contribution</span></button>
+        <button type="button" class="dossier-tab" data-section="outcome"><span>Outcome</span></button>
       </div>
-      <div class="dossier-inner">
-        <div class="dossier-header">
-          <div class="dossier-stamps">
-            <span id="dossier-stamp" class="dossier-stamp">CLEARANCE: ACTIVE</span>
-            <span id="dossier-status-badge" class="dossier-status-badge"></span>
+      <div class="dossier-page">
+        <div class="dossier-drag-handle" aria-hidden="true"></div>
+        <div class="dossier-head">
+          <span id="dossier-file-no" class="dossier-file-no"></span>
+          <button id="dossier-close" class="dossier-close">Close file</button>
+        </div>
+        <div class="dossier-inner">
+          <div class="dossier-title-block">
+            <h2 id="dossier-name" class="dossier-name"></h2>
+            <span id="dossier-stamp" class="dossier-stamp"></span>
           </div>
-          <button id="dossier-close" class="dossier-close" aria-label="Close dossier">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-            CLOSE FILE
-          </button>
-        </div>
-        <div class="dossier-title-block">
-          <p id="dossier-badge" class="dossier-badge-label"></p>
-          <h2 id="dossier-name" class="dossier-name"></h2>
-          <div class="dossier-meta-row">
-            <span class="dossier-meta-key">OPERATOR</span>
-            <span id="dossier-role" class="dossier-meta-val"></span>
-            <span class="dossier-separator">|</span>
-            <span class="dossier-meta-key">STATUS</span>
-            <span id="dossier-status-text" class="dossier-meta-val"></span>
+          <dl class="dossier-form">
+            <div><dt>Operator</dt><dd id="dossier-role"></dd></div>
+            <div><dt>Status</dt><dd id="dossier-status-text"></dd></div>
+            <div class="dossier-form-wide"><dt>Field</dt><dd id="dossier-badge"></dd></div>
+          </dl>
+          <div id="dossier-metrics-strip" class="dossier-metrics-strip"></div>
+          <figure id="dossier-video" class="dossier-video" hidden></figure>
+          <section class="dossier-section" id="dossier-sec-overview">
+            <h3 class="dossier-section-label">Overview</h3>
+            <p id="dossier-overview" class="dossier-section-body redacted"></p>
+          </section>
+          <section class="dossier-section" id="dossier-sec-architecture">
+            <h3 class="dossier-section-label">Architecture</h3>
+            <p id="dossier-architecture" class="dossier-section-body redacted"></p>
+          </section>
+          <section class="dossier-section" id="dossier-sec-contribution">
+            <h3 class="dossier-section-label">Contribution</h3>
+            <p id="dossier-contribution" class="dossier-section-body redacted"></p>
+          </section>
+          <section class="dossier-section" id="dossier-sec-outcome">
+            <h3 class="dossier-section-label">Outcome</h3>
+            <p id="dossier-outcome" class="dossier-section-body redacted"></p>
+          </section>
+          <div id="dossier-links" class="dossier-links"></div>
+          <div class="dossier-footer">
+            <span class="dossier-footer-text">Parikshieth Harish | Security Clearance Granted</span>
+            <span class="dossier-footer-text" id="dossier-file-id"></span>
           </div>
-        </div>
-        <div class="dossier-redact-bar"></div>
-        <div id="dossier-metrics-strip" class="dossier-metrics-strip"></div>
-        <div class="dossier-section">
-          <p class="dossier-section-label">// Overview</p>
-          <p id="dossier-overview" class="dossier-section-body redacted"></p>
-        </div>
-        <div class="dossier-section">
-          <p class="dossier-section-label">// Architecture</p>
-          <p id="dossier-architecture" class="dossier-section-body redacted"></p>
-        </div>
-        <div class="dossier-section">
-          <p class="dossier-section-label">// Operator Contribution</p>
-          <p id="dossier-contribution" class="dossier-section-body redacted"></p>
-        </div>
-        <div class="dossier-section">
-          <p class="dossier-section-label">// Outcome</p>
-          <p id="dossier-outcome" class="dossier-section-body redacted"></p>
-        </div>
-        <div id="dossier-links" class="dossier-links"></div>
-        <div class="dossier-footer">
-          <span class="dossier-footer-text">Parikshieth Harish | Security Clearance Granted</span>
-          <span class="dossier-footer-text" id="dossier-file-id"></span>
         </div>
       </div>
+      <svg class="dossier-paperclip" aria-hidden="true" viewBox="0 0 28 76" fill="none" stroke-linecap="round">
+        <path d="M8 22v34a6 6 0 0 0 12 0V14a9 9 0 0 0-18 0v44a12 12 0 0 0 24 0V24" />
+      </svg>
     </div>
   </div>
 
@@ -750,14 +753,14 @@
 
   <svg id="cursor-dot" aria-hidden="true" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <!-- outer ring -->
-    <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="0.75" opacity="0.5" />
+    <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.15" opacity="0.5" />
     <!-- cross lines -->
-    <line x1="16" y1="2" x2="16" y2="10" stroke="currentColor" stroke-width="1" />
-    <line x1="16" y1="22" x2="16" y2="30" stroke="currentColor" stroke-width="1" />
-    <line x1="2" y1="16" x2="10" y2="16" stroke="currentColor" stroke-width="1" />
-    <line x1="22" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1" />
+    <line x1="16" y1="2" x2="16" y2="10" stroke="currentColor" stroke-width="1.6" />
+    <line x1="16" y1="22" x2="16" y2="30" stroke="currentColor" stroke-width="1.6" />
+    <line x1="2" y1="16" x2="10" y2="16" stroke="currentColor" stroke-width="1.6" />
+    <line x1="22" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1.6" />
     <!-- center dot -->
-    <circle cx="16" cy="16" r="1.25" fill="currentColor" />
+    <circle cx="16" cy="16" r="1.6" fill="currentColor" />
   </svg>
   <canvas id="cursor-trail" aria-hidden="true"></canvas>
   <script type="module" src="main.js"></script>

@@ -35,6 +35,13 @@ body.cursor-hover #cursor-dot {
   transform: translate(-50%, -50%) scale(1.35);
 }
 
+/* An open file is pale paper with dark buttons and a video on it, so the
+   crosshair inverts whatever is under it, pixel by pixel */
+body.file-open #cursor-dot {
+  mix-blend-mode: difference;
+  color: #fff;
+}
+
 /* Click: snap compress */
 body.cursor-click #cursor-dot {
   color: #c4b5fd;

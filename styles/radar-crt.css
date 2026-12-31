@@ -35,7 +35,7 @@
 }
 .radar-teaser-label {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -54,7 +54,7 @@
   border-radius: 2px;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -93,8 +93,9 @@
     min-width: 0;
     width: 100%;
     justify-content: center;
-    letter-spacing: 1.2px;
-    padding: 10px 16px;
+    letter-spacing: 0.2px;
+    min-height: 44px;
+    padding: 10px 12px;
     box-sizing: border-box;
   }
   .rrb-text {
@@ -116,7 +117,7 @@
   border-radius: 2px;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -228,7 +229,7 @@
 .crt-boot-text span {
   display: block;
   font-family: var(--font-mono);
-  font-size: clamp(8px, 1.4vw, 11px);
+  font-size: 11px;
   font-weight: 400;
   line-height: 1.7;
   letter-spacing: 0.08em;
@@ -269,14 +270,6 @@
   z-index: -1;
   transform: translate(-50%, -52%);
   opacity: 0; /* starts hidden; radar-active class triggers entrance */
-  /* black SVG paths → purple seal */
-  filter:
-    invert(1)
-    sepia(1)
-    saturate(5)
-    hue-rotate(215deg)
-    drop-shadow(0 0 18px rgb(124, 58, 237))
-    drop-shadow(0 0 5px rgb(167, 139, 250));
 }
 
 /* Animatable custom property for the flowing mask angle */
@@ -336,7 +329,7 @@
   flex-wrap: wrap;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -371,7 +364,7 @@
 /* Instruction text */
 .radar-instruction {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -431,7 +424,7 @@
   border: 1px solid var(--border-bright);
   padding: 8px 12px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   color: var(--text-secondary);
   border-radius: 2px;

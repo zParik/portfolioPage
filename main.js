@@ -14,4 +14,5 @@ import './modules/graph.js';         // Capability graph canvas
 import './modules/radar.js';         // Intel radar canvas
 import './modules/shatter.js';       // Shatter/reveal transition
 import './modules/webgl.js';         // Hero voxel WebGL
+import './modules/flight.js';        // Fly-through: scroll drives a camera (wide screens)
 import './modules/boot.js';          // Hero cinematic boot sequence

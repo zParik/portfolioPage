@@ -8,6 +8,7 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
 
   let mx = 0, my = 0, ready = false;
   let lastSpawn = 0;
+  let onPaper = false;            // over an open file: the trail turns to ink
 
   // Particles: { x, y, born, life, r, vx, vy, size }
   const particles = [];
@@ -31,6 +32,7 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
 
   document.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
+    onPaper = !!e.target.closest?.('.dossier-panel');
     dot.style.left = mx + 'px';
     dot.style.top = my + 'px';
     if (!ready) { ready = true; document.body.classList.add('cursor-ready'); }
@@ -46,13 +48,14 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.3, // slight upward drift
         size: 1.2 + Math.random() * 1.4,
+        ink: onPaper,
       });
     }
   }, { passive: true });
 
   document.addEventListener('mousedown', () => {
     document.body.classList.add('cursor-click');
-    ripples.push({ x: mx, y: my, born: performance.now() });
+    ripples.push({ x: mx, y: my, born: performance.now(), ink: onPaper });
     // Burst of particles on click
     for (let i = 0; i < 10; i++) {
       const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
@@ -64,6 +67,7 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
         vy: Math.sin(angle) * speed,
         size: 1.5 + Math.random() * 2,
         burst: true,
+        ink: onPaper,
       });
     }
   });
@@ -94,7 +98,7 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
       const alpha = (1 - t) * 0.3;
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(196,181,253,${alpha})`;
+      ctx.strokeStyle = rp.ink ? `rgba(76,29,149,${alpha * 2})` : `rgba(196,181,253,${alpha})`;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -116,7 +120,8 @@ if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
       const cr = Math.round(124 + (196 - 124) * life);
       const cg = Math.round(58 + (181 - 58) * life);
       const cb = Math.round(237 + (253 - 237) * life);
-      ctx.fillStyle = `rgba(${cr},${cg},${cb},${life * (p.burst ? 0.7 : 0.42)})`;
+      const alpha = life * (p.burst ? 0.7 : 0.42);
+      ctx.fillStyle = p.ink ? `rgba(91,33,182,${alpha})` : `rgba(${cr},${cg},${cb},${alpha})`;
 
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);

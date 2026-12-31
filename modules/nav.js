@@ -1,3 +1,5 @@
+import { sectionTop } from './utils.js';
+
 /* ─── MOBILE DRAWER TOGGLE ─── */
 const hamburger = document.getElementById('hamburger');
 const drawer = document.getElementById('mobile-drawer');
@@ -11,13 +13,30 @@ function setDrawerOpen(open) {
   hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
   hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   document.body.style.overflow = open ? 'hidden' : '';
+  if (open) drawerClose.focus();
 }
 
 hamburger.addEventListener('click', () => {
   setDrawerOpen(!drawer.classList.contains('open'));
 });
-drawerClose.addEventListener('click', () => setDrawerOpen(false));
-drawerScrim.addEventListener('click', () => setDrawerOpen(false));
+// closing without choosing a link hands focus back to the button that opened it
+function dismissDrawer() {
+  setDrawerOpen(false);
+  hamburger.focus();
+}
+drawerClose.addEventListener('click', dismissDrawer);
+drawerScrim.addEventListener('click', dismissDrawer);
+document.addEventListener('keydown', e => {
+  if (!drawer.classList.contains('open')) return;
+  if (e.key === 'Escape') { dismissDrawer(); return; }
+  if (e.key !== 'Tab') return;
+  // it is a modal: Tab cycles inside it
+  const stops = [...drawer.querySelectorAll('a, button')];
+  const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+  if (document.activeElement !== edge) return;
+  e.preventDefault();
+  (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+});
 // Close drawer when a nav link inside it is clicked
 drawer.querySelectorAll('.drawer-nav a').forEach(a => {
   a.addEventListener('click', () => setDrawerOpen(false));
@@ -43,7 +62,7 @@ function updateScrollSpy() {
   for (const id of SPY_SECTIONS) {
     const entry = spyMap[id];
     if (!entry) continue;
-    if (entry.el.getBoundingClientRect().top + window.scrollY <= threshold) active = id;
+    if (sectionTop(id) <= threshold) active = id;
   }
   Object.entries(spyMap).forEach(([id, { link }]) => {
     link.classList.toggle('active', id === active);

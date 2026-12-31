@@ -127,18 +127,8 @@
     padding: 56px 20px;
   }
 
-  .section-header {
-    grid-template-columns: 36px 1fr;
-  }
-
   .index-separator {
     margin: 24px 0 16px;
-  }
-
-  /* Hero eyebrow: allow wrapping, hide cursor on wrap to prevent orphaned _ */
-  .hero-eyebrow {
-    flex-wrap: wrap;
-    gap: 8px;
   }
 
   /* Hero impact: tighten on mobile */
@@ -233,36 +223,12 @@
     font-size: 28px;
     letter-spacing: 6px;
   }
-
-
-  /* Dossier: bottom-sheet on mobile */
-  .dossier-panel {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    width: 100%;
-    max-height: 88vh;
-    transform: translateY(100%);
-    border-left: none;
-    border-top: 1px solid rgba(167, 139, 250, 0.18);
-    border-radius: 12px 12px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.7);
-  }
-
-  .dossier-overlay.active .dossier-panel {
-    transform: translateY(0);
-  }
-
-  .dossier-inner {
-    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
-  }
-
-  /* Dossier close button: larger touch area */
-  .dossier-close {
-    padding: 10px 14px;
-  }
 }
 
+
+/* ─── TOUCH: every control is at least 44px to the finger ─── */
+@media (pointer: coarse) {
+  body :is(.nav-logo, .earlier-work-toggle, .edu-badge--link, .contact-email, .dossier-close, .dossier-link) { min-height: 44px; }
+  body :is(.nav-logo, .edu-badge--link, .contact-email, .dossier-link) { display: inline-flex; align-items: center; }
+  body :is(.hamburger, .drawer-close) { width: 44px; height: 44px; }
+}

@@ -23,7 +23,7 @@
 /* Status line above bar */
 .ewt-status {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 2.5px;
   text-transform: uppercase;
@@ -46,7 +46,7 @@
 .ewt-bar-label-l,
 .ewt-bar-label-r {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   color: var(--text-tertiary);
   opacity: 0.6;
@@ -101,7 +101,7 @@
 
 .ewt-pct {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--accent);
   min-width: 34px;
@@ -124,11 +124,11 @@
 }
 
 /* Row reveal animation */
-.earlier-work-rows:not([hidden]) .manifest-list .manifest-row {
+.earlier-work-rows:not([hidden]) .manifest-list .casefile {
   animation: ewt-row-slide-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.earlier-work-rows:not([hidden]) .manifest-list .manifest-row:nth-child(2) {
+.earlier-work-rows:not([hidden]) .manifest-list .casefile:nth-child(2) {
   animation-delay: 0.08s;
 }
 
@@ -176,30 +176,6 @@
   border-bottom: none;
 }
 
-/* Depth-keyed left accent bar */
-.spec-cell::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-}
-
-.spec-cell--primary::before {
-  background: linear-gradient(to bottom, var(--accent-deep), var(--accent-bright));
-  box-shadow: 0 0 8px rgba(124, 58, 237, 0.35);
-}
-
-.spec-cell--proficient::before {
-  background: linear-gradient(to bottom, rgba(45, 212, 191, 0.5), var(--cat-security));
-}
-
-.spec-cell--applied::before {
-  background: var(--cat-sys);
-  opacity: 0.5;
-}
-
 .spec-cell:hover {
   background: rgba(255, 255, 255, 0.018);
 }
@@ -231,7 +207,7 @@
 
 .spec-cell-depth {
   font-family: 'IBM Plex Mono', 'SF Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -292,7 +268,7 @@
 
 .spec-tag.arch-span:hover::after {
   content: ' (arch btw)';
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 
@@ -303,17 +279,6 @@
   border-top: none;
   position: relative;
   overflow: hidden;
-}
-
-.humint-block::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(to bottom, var(--accent-deep), transparent);
-  opacity: 0.6;
 }
 
 .humint-header {
@@ -337,7 +302,7 @@
 
 .humint-sub {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -360,7 +325,7 @@
 
 .humint-col-key {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -425,7 +390,7 @@
 
 .humint-lang-level {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--text-tertiary);
   text-transform: uppercase;

@@ -13,7 +13,7 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
 // Hero content is always above fold, make visible immediately
 // (skipped during boot sequence — bootSequence() handles hero visibility)
 if (!document.body.hasAttribute('data-boot')) {
-  document.querySelectorAll('.hero .reveal, .hero-inner, .hero-name, .hero-eyebrow, .hero-manifest, .hero-abstract, .hero-socials, .hero-actions').forEach(el => el.classList.add('visible'));
+  document.querySelectorAll('.hero .reveal, .hero-inner, .hero-name, .hero-role, .hero-manifest, .hero-abstract, .hero-socials, .hero-actions').forEach(el => el.classList.add('visible'));
 }
 
 // Manifest rows are now always in the DOM (not display:none) — force reveal so

@@ -23,3 +23,13 @@ export function applyRedaction(escaped) {
     return `<span class="df-redact" style="--redact-w:${w}" role="img" aria-label="redacted"></span>`;
   });
 }
+
+/* Page position of a section. In flight the sections are not laid out down the
+   page, so flight.js registers its own lookup here. */
+let sectionLookup = null;
+export function setSectionLookup(fn) { sectionLookup = fn; }
+export function sectionTop(id) {
+  if (sectionLookup) return sectionLookup(id);
+  const el = document.getElementById(id);
+  return el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+}

@@ -1,6 +1,7 @@
 /* ─── DOSSIER SYSTEM ─── */
 import { prefersReducedMotion, escHtml, applyRedaction } from './utils.js';
 import { observeCountUps } from './count-up.js';
+import { openFolder } from './folder.js';
 
 const overlay = document.getElementById('dossier-overlay');
 const panel = document.getElementById('dossier-panel');
@@ -8,8 +9,7 @@ const closeBtn = document.getElementById('dossier-close');
 
 const fields = {
   stamp: document.getElementById('dossier-stamp'),
-  statusBadge: document.getElementById('dossier-status-badge'),
-  tabName: document.getElementById('dossier-tab-name'),
+  fileNo: document.getElementById('dossier-file-no'),
   badge: document.getElementById('dossier-badge'),
   name: document.getElementById('dossier-name'),
   role: document.getElementById('dossier-role'),
@@ -19,6 +19,7 @@ const fields = {
   contribution: document.getElementById('dossier-contribution'),
   outcome: document.getElementById('dossier-outcome'),
   links: document.getElementById('dossier-links'),
+  video: document.getElementById('dossier-video'),
   fileId: document.getElementById('dossier-file-id'),
 };
 
@@ -44,20 +45,17 @@ function populateDossier(card) {
   const d = card.dataset;
 
   const clearance = (d.dossierClearance || '').toUpperCase();
-  const isActive = clearance.includes('ACTIVE');
+  const ink = clearance.includes('SEALED') ? 'sealed' : clearance.includes('ACTIVE') ? 'active' : 'declassified';
 
-  fields.stamp.textContent = 'CLEARANCE: ' + clearance;
-  fields.stamp.className = 'dossier-stamp ' + (isActive ? 'clearance-active' : 'clearance-declassified');
+  fields.stamp.textContent = clearance;
+  fields.stamp.className = 'dossier-stamp clearance-' + ink;
 
   const status = (d.dossierStatus || '').toUpperCase();
-  fields.statusBadge.textContent = status;
-  fields.statusBadge.className = 'dossier-status-badge ' + (status === 'ONGOING' ? 'status-ongoing' : 'status-complete');
-
-  fields.tabName.textContent = d.dossierName || '';
-  fields.badge.textContent = d.dossierBadge || '';
+  fields.fileNo.textContent = card.querySelector('.manifest-filenum')?.textContent || '';
+  fields.badge.textContent = (d.dossierBadge || '').split('|').pop().trim();   // the part before the bar repeats the status
   fields.name.textContent = d.dossierName || '';
   fields.role.textContent = d.dossierRole || '';
-  fields.statusText.textContent = status;
+  fields.statusText.textContent = status.charAt(0) + status.slice(1).toLowerCase();
   setDossierField(fields.overview, d.dossierOverview || '');
   setDossierField(fields.architecture, d.dossierArchitecture || '');
   setDossierField(fields.contribution, d.dossierContribution || '');
@@ -72,8 +70,7 @@ function populateDossier(card) {
         <div class="dossier-metric-label">${d.dossierStatLabel || ''}</div>
       </div>`;
       if (d.dossierStat2) {
-        html += `<div class="dossier-metric-sep"></div>
-        <div class="dossier-metric">
+        html += `<div class="dossier-metric">
           <div class="dossier-metric-val">${d.dossierStat2}</div>
           <div class="dossier-metric-label">${d.dossierStat2Label || ''}</div>
         </div>`;
@@ -92,6 +89,19 @@ function populateDossier(card) {
     el.classList.toggle('redacted', !unredacted);
   });
 
+  // Video: nothing is fetched but the poster until it is played
+  fields.video.replaceChildren();
+  fields.video.hidden = !d.dossierVideo;
+  if (d.dossierVideo) {
+    const v = document.createElement('video');
+    Object.assign(v, { src: d.dossierVideo, poster: d.dossierPoster || '', controls: true, preload: 'none', playsInline: true });
+    v.width = 1280; v.height = 720;
+    v.setAttribute('aria-label', d.dossierVideoLabel);
+    const cap = document.createElement('figcaption');
+    cap.textContent = d.dossierVideoLabel;
+    fields.video.append(v, cap);
+  }
+
   // Links
   fields.links.innerHTML = '';
   if (d.dossierGithub) {
@@ -100,7 +110,7 @@ function populateDossier(card) {
     a.href = d.dossierGithub;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>VIEW SOURCE`;
+    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>View source`;
     fields.links.appendChild(a);
   }
   if (d.dossierLink) {
@@ -109,7 +119,7 @@ function populateDossier(card) {
     a.href = d.dossierLink;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>LIVE DEMO`;
+    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>${escHtml(d.dossierLinkLabel || 'Live demo')}`;
     fields.links.appendChild(a);
   }
   if (d.dossierPaper) {
@@ -118,7 +128,7 @@ function populateDossier(card) {
     a.href = d.dossierPaper;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>READ PAPER`;
+    a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Read paper`;
     fields.links.appendChild(a);
   }
   if (d.dossierDemo) {
@@ -129,7 +139,7 @@ function populateDossier(card) {
       a.href = url;
       a.target = '_blank';
       a.rel = 'noopener';
-      a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>DEMO ${urls.length > 1 ? i + 1 : ''}`.trim();
+      a.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>Demo ${urls.length > 1 ? i + 1 : ''}`.trim();
       fields.links.appendChild(a);
     });
   }
@@ -138,151 +148,101 @@ function populateDossier(card) {
   fields.fileId.textContent = 'FILE-' + nameSlug + '-' + new Date().getFullYear();
 }
 
-const hasVT = 'startViewTransition' in document;
+const inner = panel.querySelector('.dossier-inner');
+let folder = null;          // the open case file on the desk, while there is one
 
-function _openFallback(card) {
-  populateDossier(card);
-  overlay.style.display = 'flex';
-  overlay.offsetHeight;
-  overlay.classList.add('active');
-  document.body.style.overflow = 'hidden';
-  const inner = panel.querySelector('.dossier-inner');
-  inner.classList.remove('dossier-revealed');
-  inner.classList.add('dossier-scanning');
-  card.classList.add('dossier-card-open');
-  setTimeout(() => {
-    closeBtn.focus();
-    inner.classList.remove('dossier-scanning');
-    inner.classList.add('dossier-revealed');
-  }, 460);
+/* Divider tabs: jump to a section, and follow the reading position */
+const tabs = [...panel.querySelectorAll('.dossier-tab')];
+const sections = tabs.map(t => document.getElementById('dossier-sec-' + t.dataset.section));
+let picked = -1;            // a clicked tab stays lit until the reader scrolls by hand
+function markTab() {
+  const line = inner.scrollTop + inner.clientHeight * 0.35;
+  const end = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 4;
+  let at = 0;
+  sections.forEach((s, i) => { if (s.offsetTop <= line) at = i; });
+  if (end && inner.scrollTop > 0) at = sections.length - 1;
+  if (picked >= 0) at = picked;
+  tabs.forEach((t, i) => t.setAttribute('aria-current', String(i === at)));
 }
+inner.addEventListener('scroll', markTab, { passive: true });
+['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e =>
+  inner.addEventListener(e, () => { picked = -1; }, { passive: true }));
+tabs.forEach((t, i) => t.addEventListener('click', () => {
+  picked = i;
+  markTab();
+  inner.scrollTo({ top: sections[i].offsetTop - 20, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+}));
 
-function _closeFallback(card) {
-  overlay.classList.remove('active');
-  document.body.style.overflow = '';
-  if (card) { card.classList.remove('dossier-card-open'); card.focus(); }
-  setTimeout(() => {
-    overlay.style.display = '';
-    const inner = panel.querySelector('.dossier-inner');
-    inner.classList.remove('dossier-scanning', 'dossier-revealed');
-  }, 450);
+function showPanel() {
+  picked = -1;
+  markTab();
+  panel.classList.remove('dossier-scanning');
+  panel.classList.add('dossier-revealed');
+  closeBtn.focus();
 }
 
 function openDossier(card) {
   if (isOpen) return;
+  folder?.dispose();        // still putting the last one away
   isOpen = true;
   currentCard = card;
   history.pushState({ dossierOpen: true }, '');
 
-  const codenameEl = card.querySelector('.manifest-codename');
-  const statusEl   = card.querySelector('.manifest-status-tag');
+  populateDossier(card);
+  inner.scrollTop = 0;
+  panel.classList.remove('dossier-revealed');
+  panel.classList.add('dossier-scanning');
+  overlay.classList.remove('from-folder', 'filing');
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  document.body.classList.add('file-open');
+  card.classList.add('dossier-card-open');
 
-  // Only morph if the source row is actually on-screen (manifest view, not radar)
-  const cnRect = codenameEl && codenameEl.getBoundingClientRect();
-  const codenameOnScreen = cnRect && cnRect.width > 0 &&
-    cnRect.top < window.innerHeight && cnRect.bottom > 0;
-
-  if (hasVT && !prefersReducedMotion && codenameEl && codenameOnScreen) {
-    // ── Set VT names on SOURCE elements so the browser snapshots them ──
-    codenameEl.style.viewTransitionName = 'vt-project-name';
-    if (statusEl) statusEl.style.viewTransitionName = 'vt-status';
-
-    const vt = document.startViewTransition(() => {
-      // Remove from source (already captured in "old" snapshot)
-      codenameEl.style.viewTransitionName = '';
-      if (statusEl) statusEl.style.viewTransitionName = '';
-
-      // Populate content
-      populateDossier(card);
-
-      // Jump overlay to fully-open state without CSS transitions firing
-      // (vt-open suppresses transition on panel and ::before scrim)
-      overlay.classList.add('vt-open');
-      overlay.style.display = 'flex';
-      overlay.classList.add('active');
-      panel.offsetHeight; // force reflow → panel lands at translateX(0) instantly
-
-      document.body.style.overflow = 'hidden';
-      card.classList.add('dossier-card-open');
-
-      // Content fully visible for the "new" snapshot
-      const inner = panel.querySelector('.dossier-inner');
-      inner.classList.add('dossier-revealed');
-
-      // ── Set VT names on DESTINATION elements ──
-      fields.name.style.viewTransitionName       = 'vt-project-name';
-      fields.statusBadge.style.viewTransitionName = 'vt-status';
-    });
-
-    const cleanup = () => {
-      overlay.classList.remove('vt-open');
-      fields.name.style.viewTransitionName       = '';
-      fields.statusBadge.style.viewTransitionName = '';
-    };
-    vt.finished.then(() => { cleanup(); closeBtn.focus(); }).catch(cleanup);
-
-  } else {
-    _openFallback(card);
+  if (prefersReducedMotion) {
+    overlay.classList.add('active');
+    showPanel();
+    return;
   }
+
+  overlay.classList.add('from-folder', 'filing');
+  overlay.offsetHeight;     // the scrim fades in from here
+  overlay.classList.add('active');
+  const mine = folder = openFolder(card, overlay, panel);
+  mine.opened.then(ok => {
+    if (!ok || !isOpen || folder !== mine) return;
+    overlay.classList.remove('filing');
+    showPanel();
+  });
+}
+
+function putAway(card) {
+  folder?.dispose();
+  folder = null;
+  overlay.classList.remove('from-folder', 'filing', 'active');
+  overlay.style.display = '';
+  panel.classList.remove('dossier-scanning', 'dossier-revealed');
+  document.body.style.overflow = '';
+  document.body.classList.remove('file-open');
+  card?.classList.remove('dossier-card-open');
 }
 
 function closeDossier() {
   if (!isOpen) return;
   isOpen = false;
-
   const card = currentCard;
   currentCard = null;
+  fields.video.replaceChildren();     // stops the sound with the file
 
-  const codenameEl = card && card.querySelector('.manifest-codename');
-  const statusEl   = card && card.querySelector('.manifest-status-tag');
+  if (!folder?.fits()) { putAway(card); card?.focus(); return; }
 
-  if (hasVT && !prefersReducedMotion && card && codenameEl) {
-    // Only do reverse morph if the source row is in the viewport
-    const rect = card.getBoundingClientRect();
-    const cardVisible = rect.top < window.innerHeight && rect.bottom > 0;
-
-    if (cardVisible) {
-      // Scroll dossier to top so the heading is visible in the old snapshot
-      const inner = panel.querySelector('.dossier-inner');
-      inner.scrollTop = 0;
-
-      // ── Set VT names on CURRENT dossier elements (captured as "old") ──
-      fields.name.style.viewTransitionName       = 'vt-project-name';
-      fields.statusBadge.style.viewTransitionName = 'vt-status';
-
-      const vt = document.startViewTransition(() => {
-        // Remove from old positions
-        fields.name.style.viewTransitionName       = '';
-        fields.statusBadge.style.viewTransitionName = '';
-
-        // ── Set VT names on DESTINATION (the list row) ──
-        codenameEl.style.viewTransitionName = 'vt-project-name';
-        if (statusEl) statusEl.style.viewTransitionName = 'vt-status';
-
-        // Jump panel off-screen without CSS transition
-        overlay.classList.add('vt-open');
-        panel.offsetHeight;
-        overlay.classList.remove('active');
-        panel.offsetHeight; // reflow → panel jumps to translateX(100%)
-        overlay.style.display = '';
-
-        document.body.style.overflow = '';
-        card.classList.remove('dossier-card-open');
-        inner.classList.remove('dossier-scanning', 'dossier-revealed');
-      });
-
-      const cleanup = () => {
-        overlay.classList.remove('vt-open');
-        codenameEl.style.viewTransitionName = '';
-        if (statusEl) statusEl.style.viewTransitionName = '';
-      };
-      vt.finished.then(() => { cleanup(); card.focus(); }).catch(cleanup);
-      return;
-    }
-  }
-
-  // Fallback (Firefox / card off-screen / reduced motion)
-  _closeFallback(card);
+  overlay.classList.add('filing');
+  overlay.classList.remove('active');
+  const mine = folder;
+  mine.close().then(ok => {
+    if (!ok || folder !== mine) return;
+    putAway(card);
+    card?.focus();
+  });
 }
 
 // Wire up triggers: click and keyboard (Enter/Space)
@@ -338,8 +298,15 @@ overlay.addEventListener('click', e => {
   if (e.target === overlay) closeDossier();
 });
 
-// Close on Escape
+// Close on Escape; Tab stays inside the open file
 document.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && isOpen) {
+    const stops = [...panel.querySelectorAll('button, a[href], video')].filter(el => el.offsetWidth);
+    const first = stops[0], last = stops[stops.length - 1];
+    if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
   if (e.key === 'Escape' && isOpen) closeDossier();
 });
 
@@ -353,8 +320,9 @@ function _swipeClose() {
   isOpen = false;
   const card = currentCard;
   currentCard = null;
-  document.body.style.overflow = '';
-  if (card) card.classList.remove('dossier-card-open');
+  fields.video.replaceChildren();
+  folder?.dispose();
+  folder = null;
 
   panel.style.transition = 'transform 0.22s cubic-bezier(0.4, 0, 1, 1)';
   panel.style.transform = 'translateY(100%)';
@@ -363,9 +331,8 @@ function _swipeClose() {
   setTimeout(() => {
     panel.style.transform = '';
     panel.style.transition = '';
-    overlay.style.display = '';
-    const inner = panel.querySelector('.dossier-inner');
-    inner.classList.remove('dossier-scanning', 'dossier-revealed');
+    if (isOpen) return;     // another file was opened meanwhile
+    putAway(card);
     if (card) card.focus();
   }, 260);
 }
@@ -380,7 +347,6 @@ panel.addEventListener('touchmove', e => {
   if (!isOpen) return;
   const dy = e.touches[0].clientY - swipeTouchStartY;
   if (dy <= 0) { swipeDragging = false; return; }
-  const inner = panel.querySelector('.dossier-inner');
   // Only hijack the gesture when the content is scrolled to the very top
   if (inner && inner.scrollTop > 2) return;
   swipeDragging = true;

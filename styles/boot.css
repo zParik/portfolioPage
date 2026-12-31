@@ -1,5 +1,5 @@
 /* ── 1. Hide hero content during boot ────────────────────────── */
-[data-boot] .hero-eyebrow,
+[data-boot] .hero-role,
 [data-boot] .hero-impact,
 [data-boot] .hero-abstract,
 [data-boot] .hero-bottom-row {
@@ -23,7 +23,7 @@
 }
 
 /* ── 2. Boot-visible: fade + rise in ─────────────────────────── */
-[data-boot] .hero-eyebrow.boot-visible,
+[data-boot] .hero-role.boot-visible,
 [data-boot] .hero-impact.boot-visible,
 [data-boot] .hero-abstract.boot-visible,
 [data-boot] .hero-bottom-row.boot-visible {

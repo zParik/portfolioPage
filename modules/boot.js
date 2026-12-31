@@ -18,12 +18,7 @@ if (!prefersReducedMotion) {
       scanner.classList.add('scanning');
       await sleep(620); // matches CSS animation duration
 
-      // ── Phase 2: Eyebrow (classification tag) ─────────────────────────────
-      const eyebrow = document.querySelector('.hero-eyebrow');
-      if (eyebrow) eyebrow.classList.add('boot-visible');
-      await sleep(220);
-
-      // ── Phase 3: Name — fade up cleanly, then a single light shimmer ───────
+      // ── Phase 2: Name — fade up cleanly, then a single light shimmer ───────
       const nameEl = document.querySelector('.hero-name');
       if (nameEl) {
         nameEl.classList.add('boot-visible');
@@ -33,6 +28,11 @@ if (!prefersReducedMotion) {
         sleep(820).then(() => nameEl.classList.remove('boot-shimmer'));
       }
       await sleep(60);
+
+      // ── Phase 3: Role line under the name ─────────────────────────────────
+      const role = document.querySelector('.hero-role');
+      if (role) role.classList.add('boot-visible');
+      await sleep(160);
 
       // ── Phase 4: Impact headline ───────────────────────────────────────────
       const impact = document.querySelector('.hero-impact');
@@ -68,7 +68,7 @@ if (!prefersReducedMotion) {
       // ── Boot complete: hand off to normal visibility system ────────────────
       document.body.removeAttribute('data-boot');
       document.querySelectorAll(
-        '.hero .reveal, .hero-inner, .hero-name, .hero-eyebrow, .hero-manifest, .hero-abstract, .hero-socials, .hero-actions'
+        '.hero .reveal, .hero-inner, .hero-name, .hero-role, .hero-manifest, .hero-abstract, .hero-socials, .hero-actions'
       ).forEach(el => el.classList.add('visible'));
     }
 

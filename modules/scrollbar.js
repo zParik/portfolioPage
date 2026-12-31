@@ -1,4 +1,6 @@
 /* ─── SCROLLBAR SECTION COLOR ─── */
+import { sectionTop } from './utils.js';
+
 const sections = [
   { id: 'projects', color: [45, 212, 191] },   // teal
   { id: 'skills', color: [96, 165, 250] },      // blue
@@ -14,8 +16,7 @@ function updateScrollbarColor() {
   let active = null;
 
   for (let i = sections.length - 1; i >= 0; i--) {
-    const el = document.getElementById(sections[i].id);
-    if (el && scrollY >= el.offsetTop) {
+    if (scrollY >= sectionTop(sections[i].id)) {
       active = sections[i];
       break;
     }

@@ -55,35 +55,6 @@ import { prefersReducedMotion } from './utils.js';
   });
 }
 
-/* ── Section Num Glitch on Reveal ── */
-{
-  const CHARS = '0123456789ABCDEF';
-  function scramble(el) {
-    const target = el.textContent.trim();
-    let frame = 0;
-    const total = 10;
-    const id = setInterval(() => {
-      if (frame >= total) { el.textContent = target; clearInterval(id); return; }
-      el.textContent = CHARS[Math.floor(Math.random() * CHARS.length)] +
-        CHARS[Math.floor(Math.random() * CHARS.length)];
-      frame++;
-    }, 40);
-  }
-
-  if (!prefersReducedMotion) {
-    const numObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          numObserver.unobserve(e.target);
-          setTimeout(() => scramble(e.target), 120);
-        }
-      });
-    }, { threshold: 0.8 });
-
-    document.querySelectorAll('.section-num').forEach(el => numObserver.observe(el));
-  }
-}
-
 /* ── Earlier Work Toggle ── */
 {
   const toggle = document.getElementById('earlier-work-toggle');

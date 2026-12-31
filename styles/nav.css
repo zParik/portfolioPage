@@ -222,10 +222,14 @@ body > nav.scrolled {
   overflow: hidden;
   pointer-events: none;
   transform: translateX(100%);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* hidden while closed, so Tab never lands inside it */
+  visibility: hidden;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.4s;
 }
 
 .mobile-drawer.open {
+  visibility: visible;
+  transition-delay: 0s;
   pointer-events: all;
   transform: translateX(0);
 }
@@ -244,7 +248,7 @@ body > nav.scrolled {
 
 .drawer-header-label {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 2.5px;
   text-transform: uppercase;
@@ -348,7 +352,7 @@ body > nav.scrolled {
 
 .drawer-num {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--accent);
   letter-spacing: 1px;
@@ -381,7 +385,7 @@ body > nav.scrolled {
   display: block;
   text-align: center;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 2px;
   text-transform: uppercase;

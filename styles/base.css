@@ -15,7 +15,7 @@
   --border-bright: rgba(255, 255, 255, 0.14);
   --text: #ededf0;
   --text-secondary: #b8b8c8;
-  --text-tertiary: #72728a;
+  --text-tertiary: #83839b;
   --accent: #a78bfa;
   --accent-deep: #7c3aed;
   --accent-bright: #c4b5fd;
@@ -38,6 +38,11 @@
   --cat-personal: #34d399;
   --cat-personal-dim: rgba(52, 211, 153, 0.09);
   --cat-personal-border: rgba(52, 211, 153, 0.25);
+
+  /* Fonts */
+  --font-display: 'Dancing Script', cursive;
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', monospace;
 
   /* Layout */
   --margin: 80px;
